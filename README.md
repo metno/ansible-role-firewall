@@ -6,6 +6,7 @@ A simple firewall for Linux hosts, based on the common iptables/netfilter comman
 Version
 -------
 
+* `6.0.1` --- Added support for ansible 2.22
 * `6.0.0` --- Added support for Resolute Raccoon and remove Focal Fossa
 * `5.1.1` --- Updated molecule test setup
 * `5.1.0` --- Added support for RHEL10. The role now supports os_family = redhat.

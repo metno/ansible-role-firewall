@@ -47,7 +47,7 @@
       when: firewalld_exists
 
     - name: Check iptables rules for IPv4 and IPv6
-      shell: >
+      ansible.builtin.shell: >
         {% if item.type == "ipv4" %}
         iptables -C {{ item.rule }}
         {% elif item.type == "ipv6" %}
@@ -55,12 +55,12 @@
         {% endif %}
       register: iptables_check
       with_items: "{{ iptables_rules }}"
-      ignore_errors: yes  # Allow rule checks to fail without interrupting the process
+      ignore_errors: true  # Allow rule checks to fail without interrupting the process
       loop_control:
         label: "{{ item.rule }} ({{ item.type }})"  # Show rule and type in output
 
     - name: Assert that all iptables rules exist
-      assert:
+      ansible.builtin.assert:
         that:
           - item.rc == 0
         fail_msg: "The iptables rule '{{ item.item.rule }}' for {{ item.item.type }} is NOT set correctly."
@@ -68,7 +68,7 @@
       with_items: "{{ iptables_check.results }}"
 
     - name: Check iptables policies for IPv4 and IPv6
-      shell: >
+      ansible.builtin.shell: >
         {% if item.type == "ipv4" %}
         iptables -L {{ item.chain }} -n | grep "Chain {{ item.chain }} (policy {{ item.policy }}"
         {% elif item.type == "ipv6" %}
@@ -76,12 +76,12 @@
         {% endif %}
       register: iptables_policy_check
       with_items: "{{ iptables_policies }}"
-      ignore_errors: yes  # Allow the task to continue even if a policy doesn't match
+      ignore_errors: true  # Allow the task to continue even if a policy doesn't match
       loop_control:
         label: "{{ item.chain }} ({{ item.type }})"
 
     - name: Display success message for valid policies
-      debug:
+      ansible.builtin.debug:
         msg: "SUCCESS: The policy for chain '{{ item.item.chain }}' is correctly set to '{{ item.item.policy }}' for {{ item.item.type }}."
       when: item.rc == 0
       with_items: "{{ iptables_policy_check.results }}"
@@ -89,7 +89,7 @@
         label: "{{ item.item.chain }} ({{ item.item.type }})"
 
     - name: Fail if a policy is incorrect or missing
-      fail:
+      ansible.builtin.fail:
         msg: "ERROR: The policy for chain '{{ item.item.chain }}' is NOT set to '{{ item.item.policy }}' for {{ item.item.type }}."
       when: item.rc != 0
       with_items: "{{ iptables_policy_check.results }}"
