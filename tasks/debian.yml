@@ -3,7 +3,7 @@
 - name: Set name of iptables service ubuntu >= 16
   ansible.builtin.set_fact:
     iptables_service_name: netfilter-persistent
-  when: ansible_distribution_version | int >= 16
+  when: ansible_facts['distribution_version'] | int >= 16
 
 - name: Check if ufw package is installed (on debian)
   ansible.builtin.shell: dpkg --get-selections ufw | grep install
